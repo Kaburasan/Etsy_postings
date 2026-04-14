@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etsy Studio — Post Builder & Marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF6F0; --warm-white: #FFFDF9; --terracotta: #C4693A;
+  --burnt: #9B4A20; --sage: #7A9E7E; --sage-light: #A8C5AC;
+  --charcoal: #2D2A26; --mid: #6B6560; --border: #E8E0D5;
+  --amber: #D4A853; --amber-light: #F5E6C8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--cream); font-family: 'DM Sans', sans-serif; color: var(--charcoal); min-height: 100vh; }
+
+header { background: var(--charcoal); padding: 22px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+header h1 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--cream); }
+header h1 span { color: var(--terracotta); font-style: italic; }
+.header-tag { font-size: 0.72rem; color: var(--sage-light); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; }
+
+.tab-bar { background: var(--warm-white); border-bottom: 2px solid var(--border); display: flex; padding: 0 40px; overflow-x: auto; }
+.tab { padding: 15px 22px; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer; color: var(--mid); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; white-space: nowrap; }
+.tab:hover { color: var(--terracotta); }
+.tab.active { color: var(--terracotta); border-bottom-color: var(--terracotta); }
+
+.panel { display: none; padding: 36px 40px; max-width: 1100px; margin: 0 auto; }
+.panel.active { display: block; }
+
+.sec-eyebrow { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terracotta); font-weight: 500; margin-bottom: 6px; }
+.sec-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 6px; line-height: 1.2; }
+.sec-sub { color: var(--mid); font-size: 0.88rem; margin-bottom: 28px; line-height: 1.6; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; }
+.field label em { color: var(--mid); font-style: normal; font-weight: 300; }
+
+input[type="text"], input[type="number"], textarea, select {
+  background: var(--warm-white); border: 1.5px solid var(--border); border-radius: 6px;
+  padding: 10px 13px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+  color: var(--charcoal); transition: border-color 0.2s; width: 100%;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--terracotta); }
+textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+
+.counter-row { display: flex; justify-content: space-between; margin-top: 4px; }
+.char-count { font-size: 0.72rem; color: var(--mid); }
+.char-count.warn { color: var(--terracotta); font-weight: 500; }
+
+hr.divider { border: none; border-top: 1.5px solid var(--border); margin: 28px 0; }
+
+.btn-primary { background: var(--terracotta); color: white; border: none; border-radius: 7px; padding: 12px 26px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+.btn-primary:hover { background: var(--burnt); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-outline { background: transparent; color: var(--terracotta); border: 1.5px solid var(--terracotta); border-radius: 7px; padding: 11px 22px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.btn-outline:hover { background: var(--terracotta); color: white; }
+.btn-sm { background: var(--charcoal); color: white; border: none; border-radius: 6px; padding: 8px 13px; font-size: 0.79rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+.btn-sm:hover { background: var(--terracotta); }
+
+/* DESCRIPTION SECTIONS */
+.desc-sec-wrap { border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 7px; transition: border-color 0.2s; }
+.desc-sec-wrap:focus-within { border-color: var(--terracotta); }
+.desc-sec-header { display: flex; align-items: center; gap: 9px; padding: 9px 13px; background: var(--cream); border-bottom: 1.5px solid var(--border); cursor: pointer; user-select: none; }
+.desc-sec-header:hover { background: #F3EDE5; }
+.desc-sec-icon { font-size: 0.9rem; flex-shrink: 0; }
+.desc-sec-name { font-size: 0.81rem; font-weight: 500; flex: 1; }
+.desc-sec-hint { font-size: 0.72rem; color: var(--mid); font-weight: 300; }
+.desc-sec-chevron { font-size: 0.68rem; color: var(--mid); transition: transform 0.2s; margin-left: 4px; }
+.desc-sec-wrap.collapsed .desc-sec-chevron { transform: rotate(-90deg); }
+.desc-sec-wrap.collapsed .desc-sec-body { display: none; }
+.desc-sec-body { padding: 10px 13px 12px; background: var(--warm-white); }
+.desc-sec-prompt { font-size: 0.73rem; color: var(--mid); font-style: italic; margin-bottom: 6px; line-height: 1.5; }
+.desc-sec-body textarea { width: 100%; border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.86rem; color: var(--charcoal); resize: vertical; min-height: 56px; line-height: 1.65; padding: 0; }
+.desc-sec-body textarea:focus { outline: none; }
+.desc-bottom-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
+.desc-preview-box { background: var(--charcoal); color: var(--cream); border-radius: 8px; padding: 16px 18px; margin-top: 10px; font-size: 0.82rem; line-height: 1.8; white-space: pre-line; max-height: 200px; overflow-y: auto; display: none; }
+
+/* TAGS */
+.tag-builder { display: flex; flex-wrap: wrap; gap: 7px; min-height: 36px; }
+.tag-chip { background: var(--amber-light); border: 1.5px solid var(--amber); border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; color: var(--burnt); font-weight: 500; display: flex; align-items: center; gap: 5px; animation: popIn 0.15s ease; }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.tag-remove { cursor: pointer; opacity: 0.6; font-size: 0.92rem; }
+.tag-remove:hover { opacity: 1; }
+.tag-add-row { display: flex; gap: 8px; margin-top: 9px; }
+.tag-add-row input { flex: 1; }
+.tag-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.tag-count { font-size: 0.76rem; color: var(--mid); }
+.tag-count.warn { color: var(--terracotta); font-weight: 500; }
+.tag-clear { font-size: 0.73rem; color: var(--mid); cursor: pointer; text-decoration: underline; }
+.tag-clear:hover { color: var(--terracotta); }
+.sug-wrap { margin-top: 10px; display: none; }
+.sug-label { font-size: 0.7rem; color: var(--mid); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px; font-weight: 500; }
+.sug-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sug-btn { background: var(--warm-white); border: 1.5px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 0.76rem; cursor: pointer; color: var(--charcoal); transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.sug-btn:hover { border-color: var(--sage); color: var(--sage); }
+
+/* KEYWORD GENERATOR */
+.kw-box { background: var(--warm-white); border: 1.5px solid var(--border); border-radius: 10px; padding: 20px; margin-top: 22px; }
+.kw-header { display: flex; gap: 12px; margin-bottom: 14px; }
+.kw-icon { font-size: 1.4rem; flex-shrink: 0; }
+.kw-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; margin-bottom: 3px; }
+.kw-desc { font-size: 0.81rem; color: var(--mid); line-height: 1.5; }
+.kw-row { display: flex; gap: 8px; }
+.kw-row input { flex: 1; }
+.kw-results { margin-top: 16px; display: none; }
+.kw-loading { font-size: 0.82rem; color: var(--mid); display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.kw-spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--terracotta); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.kw-group { margin-bottom: 15px; }
+.kw-group-label { font-size: 0.69rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--terracotta); font-weight: 500; margin-bottom: 7px; }
+.kw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kw-chip { background: var(--cream); border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 0.78rem; color: var(--charcoal); cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.kw-chip:hover { border-color: var(--sage); color: var(--sage); }
+.kw-chip.added { background: var(--amber-light); border-color: var(--amber); color: var(--burnt); cursor: default; }
+.kw-chip.copied { background: #E8F5E9; border-color: #81C784; color: #2E7D32; }
+
+/* SEO */
+.seo-wrap { background: var(--warm-white); border: 1.5px solid var(--border); border-radius: 10px; padding: 20px; }
+.seo-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.seo-label { font-size: 0.81rem; font-weight: 500; }
+.seo-score-display { display: flex; align-items: baseline; gap: 3px; }
+.seo-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--terracotta); line-height: 1; }
+.seo-max { font-size: 0.76rem; color: var(--mid); }
+.seo-track { background: var(--border); border-radius: 6px; height: 8px; overflow: hidden; margin-bottom: 14px; }
+.seo-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--sage), var(--amber)); transition: width 0.6s ease; }
+.seo-tips { display: flex; flex-direction: column; gap: 7px; }
+.seo-tip { border-left: 3px solid var(--sage); padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 0.8rem; line-height: 1.5; background: var(--cream); }
+.seo-tip.warn { border-left-color: var(--terracotta); }
+
+/* PREVIEW */
+.preview-card { background: white; border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 22px; box-shadow: 0 4px 24px rgba(45,42,38,0.07); display: none; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.preview-bar { background: var(--charcoal); padding: 11px 18px; display: flex; align-items: center; gap: 8px; }
+.preview-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+.preview-bar-label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage-light); font-weight: 500; }
+.preview-body { padding: 22px 26px; }
+.p-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 5px; line-height: 1.3; }
+.p-price { font-size: 1rem; font-weight: 500; color: var(--terracotta); margin-bottom: 14px; }
+.p-desc { font-size: 0.85rem; color: var(--mid); line-height: 1.75; margin-bottom: 16px; white-space: pre-line; }
+.p-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+.p-tag { background: var(--amber-light); border-radius: 20px; padding: 3px 10px; font-size: 0.73rem; color: var(--burnt); font-weight: 500; }
+.p-meta { font-size: 0.75rem; color: var(--mid); border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; }
+.copy-row { display: flex; gap: 9px; margin-top: 16px; flex-wrap: wrap; }
+
+/* MARKETING */
+.filter-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 20px; }
+.filter-btn { padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--border); font-size: 0.77rem; font-weight: 500; cursor: pointer; background: var(--warm-white); color: var(--mid); transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.filter-btn.active { border-color: var(--terracotta); color: var(--terracotta); background: #FDF0E8; }
+.strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.strategy-card { background: var(--warm-white); border: 1.5px solid var(--border); border-radius: 10px; padding: 20px; transition: transform 0.2s, box-shadow 0.2s; }
+.strategy-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(45,42,38,0.09); }
+.strategy-card.hidden { display: none; }
+.s-icon { font-size: 1.6rem; margin-bottom: 7px; }
+.s-badge { display: inline-block; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; padding: 2px 9px; border-radius: 12px; margin-bottom: 9px; }
+.badge-free { background: #E8F5E9; color: #388E3C; }
+.badge-paid { background: #FFF3E0; color: #E65100; }
+.badge-seasonal { background: #F3E5F5; color: #7B1FA2; }
+.s-name { font-family: 'Playfair Display', serif; font-size: 1.03rem; margin-bottom: 5px; }
+.s-desc { font-size: 0.8rem; color: var(--mid); line-height: 1.6; margin-bottom: 11px; }
+.s-tips { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.s-tips li { font-size: 0.78rem; color: var(--charcoal); padding-left: 13px; position: relative; line-height: 1.5; }
+.s-tips li::before { content: '→'; position: absolute; left: 0; color: var(--terracotta); font-size: 0.7rem; top: 2px; }
+
+/* CHECKLIST */
+.notice { background: var(--amber-light); border: 1.5px solid var(--amber); border-radius: 8px; padding: 12px 16px; font-size: 0.82rem; color: var(--burnt); line-height: 1.6; margin-bottom: 20px; }
+.checklist { display: flex; flex-direction: column; gap: 7px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; background: var(--warm-white); border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 14px; cursor: pointer; transition: all 0.2s; }
+.check-item:hover { border-color: var(--sage); }
+.check-item.done { background: #F1F8F2; border-color: var(--sage); }
+.check-item input[type="checkbox"] { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--sage); cursor: pointer; margin-top: 2px; }
+.check-title { font-size: 0.85rem; font-weight: 500; margin-bottom: 2px; }
+.check-desc { font-size: 0.76rem; color: var(--mid); line-height: 1.5; }
+.progress-row { margin-top: 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.progress-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--terracotta); }
+.progress-label { font-size: 0.83rem; color: var(--mid); }
+
+#toast { position: fixed; bottom: 22px; right: 22px; background: var(--charcoal); color: white; padding: 10px 17px; border-radius: 8px; font-size: 0.83rem; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 9999; }
+#toast.show { opacity: 1; }
+
+@media (max-width: 640px) {
+  header { padding: 16px 18px; }
+  .tab-bar { padding: 0 14px; }
+  .panel { padding: 22px 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-full { grid-column: 1; }
+  .strategy-grid { grid-template-columns: 1fr; }
+  .kw-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Etsy <span>Studio</span></h1>
+  <div class="header-tag">Post Builder &amp; Marketing</div>
+</header>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('builder', this)">Post Builder</div>
+  <div class="tab" onclick="switchTab('marketing', this)">Marketing Strategies</div>
+  <div class="tab" onclick="switchTab('checklist', this)">Launch Checklist</div>
+</div>
+
+<!-- BUILDER -->
+<div id="panel-builder" class="panel active">
+  <div class="sec-eyebrow">Step by step</div>
+  <h2 class="sec-title">Build Your Listing</h2>
+  <p class="sec-sub">Fill in each field to craft a compelling, search-optimized Etsy post. Your SEO score updates in real time.</p>
+
+  <div class="form-grid">
+
+    <div class="field form-full">
+      <label>Listing Title <em>— max 140 characters, front-load keywords</em></label>
+      <input type="text" id="title" maxlength="140" placeholder="e.g. Handmade Ceramic Mug | Speckled Stoneware Coffee Cup | Minimalist Gift" oninput="updateAll()">
+      <div class="counter-row"><span class="char-count" id="title-count">0 / 140</span></div>
+    </div>
+
+    <div class="field">
+      <label>Category</label>
+      <select id="category" onchange="updateAll()">
+        <option value="">Select a category…</option>
+        <option>Art &amp; Collectibles</option>
+        <option>Bags &amp; Purses</option>
+        <option>Bath &amp; Beauty</option>
+        <option>Books &amp; Zines</option>
+        <option>Candles &amp; Holders</option>
+        <option>Ceramics &amp; Pottery</option>
+        <option>Clothing</option>
+        <option>Craft Supplies &amp; Tools</option>
+        <option>Digital Downloads</option>
+        <option>Electronics &amp; Accessories</option>
+        <option>Gifts &amp; Wrapping</option>
+        <option>Home &amp; Living</option>
+        <option>Jewelry</option>
+        <option>Paper &amp; Party Supplies</option>
+        <option>Pet Supplies</option>
+        <option>Shoes</option>
+        <option>Toys &amp; Games</option>
+        <option>Weddings</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Price ($)</label>
+      <input type="number" id="price" min="0" step="0.01" placeholder="0.00" oninput="updateAll()">
+    </div>
+
+    <div class="field">
+      <label>Quantity Available</label>
+      <input type="number" id="quantity" min="1" placeholder="1" oninput="updateAll()">
+    </div>
+
+    <div class="field">
+      <label>Processing Time</label>
+      <select id="processing" onchange="updateAll()">
+        <option value="">Select…</option>
+        <option>Ready to ship</option>
+        <option>1–3 business days</option>
+        <option>3–5 business days</option>
+        <option>1–2 weeks</option>
+        <option>2–4 weeks</option>
+        <option>Made to order (4–6 weeks)</option>
+      </select>
+    </div>
+
+    <div class="field form-full">
+      <label>Materials / Medium</label>
+      <input type="text" id="materials" placeholder="e.g. Stoneware clay, food-safe glaze, hand-thrown on a wheel" oninput="updateAll()">
+    </div>
+
+    <!-- DESCRIPTION SECTIONS -->
+    <div class="field form-full">
+      <label>Description <em>— expand each section and fill in your details</em></label>
+      <div id="desc-sections" style="margin-top:6px;"></div>
+      <div class="desc-bottom-row">
+        <span class="char-count" id="desc-count">0 / 10,000 characters</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-sm" onclick="toggleDescPreview()">Preview</button>
+          <button type="button" class="btn-sm" onclick="copyBuiltDesc()">Copy Description</button>
+        </div>
+      </div>
+      <div class="desc-preview-box" id="desc-preview"></div>
+      <textarea id="description" style="display:none;"></textarea>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <!-- TAGS -->
+  <div class="sec-eyebrow">Tags</div>
+  <p style="font-size:0.84rem;color:var(--mid);margin-bottom:12px;line-height:1.6;">Add up to 13 tags. Multi-word phrases (2–3 words) perform best — think like a buyer typing into Etsy search.</p>
+
+  <div id="tag-chips" class="tag-builder"></div>
+  <div class="tag-add-row">
+    <input type="text" id="tag-input" placeholder="Type a tag and press Enter (e.g. ceramic coffee mug)" maxlength="20" onkeydown="if(event.key==='Enter'){addTag();}">
+    <button class="btn-sm" onclick="addTag()">+ Add</button>
+  </div>
+  <div class="tag-footer">
+    <span class="tag-count" id="tag-count-label">0 / 13 tags used</span>
+    <span class="tag-clear" onclick="clearTags()">Clear all tags</span>
+  </div>
+
+  <div id="sug-wrap" class="sug-wrap">
+    <div class="sug-label">Quick-add for your category</div>
+    <div class="sug-chips" id="sug-chips"></div>
+  </div>
+
+  <!-- KEYWORD GENERATOR -->
+  <div class="kw-box">
+    <div class="kw-header">
+      <div class="kw-icon">🔎</div>
+      <div>
+        <div class="kw-title">AI Keyword Generator</div>
+        <div class="kw-desc">Describe your product in plain words — get Etsy-ready keyword ideas grouped by type. Click any <strong>Search Tag</strong> to add it directly to your listing. Click any other chip to copy it.</div>
+      </div>
+    </div>
+    <div class="kw-row">
+      <input type="text" id="kw-input" placeholder="e.g. hand-painted wooden jewelry box with floral design, gift for her" onkeydown="if(event.key==='Enter'){generateKeywords();}">
+      <button class="btn-primary" onclick="generateKeywords()" id="kw-btn" style="padding:10px 18px;font-size:0.86rem;">Generate</button>
+    </div>
+    <div class="kw-results" id="kw-results">
+      <div class="kw-loading" id="kw-loading" style="display:none;margin-top:14px;">
+        <div class="kw-spinner"></div><span>Generating keyword ideas…</span>
+      </div>
+      <div id="kw-groups" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SEO SCORE -->
+  <div class="seo-wrap">
+    <div class="seo-top">
+      <span class="seo-label">SEO &amp; Listing Quality Score</span>
+      <div class="seo-score-display">
+        <span class="seo-num" id="seo-num">0</span>
+        <span class="seo-max">/ 100</span>
+      </div>
+    </div>
+    <div class="seo-track"><div class="seo-fill" id="seo-bar" style="width:0%"></div></div>
+    <div class="seo-tips" id="seo-tips"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <button class="btn-primary" onclick="generatePreview()">Preview Listing</button>
+    <button class="btn-outline" onclick="clearAll()">Clear Form</button>
+  </div>
+
+  <div id="preview-card" class="preview-card">
+    <div class="preview-bar"><div class="preview-dot"></div><span class="preview-bar-label">Listing Preview</span></div>
+    <div class="preview-body">
+      <div class="p-title" id="p-title"></div>
+      <div class="p-price" id="p-price"></div>
+      <div class="p-desc" id="p-desc"></div>
+      <div class="p-tags" id="p-tags"></div>
+      <div class="p-meta" id="p-meta"></div>
+      <div class="copy-row">
+        <button class="btn-sm" onclick="copyField('title')">Copy Title</button>
+        <button class="btn-sm" onclick="copyBuiltDesc()">Copy Description</button>
+        <button class="btn-sm" onclick="copyTags()">Copy All Tags</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MARKETING -->
+<div id="panel-marketing" class="panel">
+  <div class="sec-eyebrow">Grow your shop</div>
+  <h2 class="sec-title">Promotion &amp; Marketing Strategies</h2>
+  <p class="sec-sub">From free organic tactics to paid promotion — pick the channels that fit your shop and build momentum.</p>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterCards('all',this)">All</button>
+    <button class="filter-btn" onclick="filterCards('free',this)">Free</button>
+    <button class="filter-btn" onclick="filterCards('paid',this)">Paid</button>
+    <button class="filter-btn" onclick="filterCards('seasonal',this)">Seasonal</button>
+  </div>
+
+  <div class="strategy-grid">
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">🔍</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Etsy SEO Optimization</div>
+      <div class="s-desc">Etsy search rewards listings with strong, relevant keywords. Optimize every field to rank higher organically.</div>
+      <ul class="s-tips">
+        <li>Use all 13 tag slots with multi-word phrases</li>
+        <li>Front-load your primary keyword in the title</li>
+        <li>Match tags to exact phrases buyers search</li>
+        <li>Update listings seasonally (e.g. "Christmas gift" in Nov)</li>
+        <li>Use Etsy search autocomplete for keyword ideas</li>
+        <li>Include keywords naturally in your first paragraph</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">📸</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Photo Quality &amp; Styling</div>
+      <div class="s-desc">Your cover photo is your storefront window — the biggest driver of click-through rate in search results.</div>
+      <ul class="s-tips">
+        <li>Use natural light or a lightbox for crisp shots</li>
+        <li>Include lifestyle photos (product in use)</li>
+        <li>Show scale with a hand or everyday object</li>
+        <li>Use all 10 photo slots — packaging, close-ups, details</li>
+        <li>First photo: clean, neutral background</li>
+        <li>Add text overlays highlighting key features</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">📌</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Pinterest Strategy</div>
+      <div class="s-desc">Pinterest is a visual search engine with long content shelf life — pins can drive traffic for years after posting.</div>
+      <ul class="s-tips">
+        <li>Create a board for your shop and pin every listing</li>
+        <li>Write keyword-rich pin descriptions (2–3 sentences)</li>
+        <li>Pin to group boards in your niche for extra reach</li>
+        <li>Use vertical 2:3 ratio images for best visibility</li>
+        <li>Schedule pins with Tailwind for consistent posting</li>
+        <li>Add your Etsy shop URL to your Pinterest profile</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">📱</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Instagram &amp; TikTok</div>
+      <div class="s-desc">Short video and process content drives massive organic reach. "Pack an order with me" content gets millions of views.</div>
+      <ul class="s-tips">
+        <li>Film "pack an order with me" videos for Reels/TikTok</li>
+        <li>Post your making process — buyers love seeing the craft</li>
+        <li>Use trending audio to boost video reach</li>
+        <li>Mention your Etsy shop name in every video and bio</li>
+        <li>Aim for 3–5 posts/week in your first 30 days</li>
+        <li>Use 20–25 relevant hashtags on Instagram posts</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">⭐</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Reviews &amp; Social Proof</div>
+      <div class="s-desc">Reviews are one of Etsy's strongest ranking signals and dramatically improve conversion rate.</div>
+      <ul class="s-tips">
+        <li>Include a thank-you card asking for an honest review</li>
+        <li>Message buyers a few days after expected delivery</li>
+        <li>Respond to every review — positive and negative</li>
+        <li>Resolve issues before they become negative feedback</li>
+        <li>Add handwritten notes for memorable unboxings</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">📧</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Email &amp; Repeat Buyers</div>
+      <div class="s-desc">Email consistently delivers the highest ROI of any marketing channel. Nurture past customers to drive repeat sales.</div>
+      <ul class="s-tips">
+        <li>Set up an auto 10–15% "Thank You" coupon for repeat buyers</li>
+        <li>Send abandoned cart discounts via Etsy Messages</li>
+        <li>Build an off-Etsy list via a freebie or discount code</li>
+        <li>Announce new collections to past customers first</li>
+        <li>Use Mailchimp or Klaviyo for off-platform newsletters</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="paid">
+      <div class="s-icon">🎯</div><span class="s-badge badge-paid">Paid</span>
+      <div class="s-name">Etsy Ads</div>
+      <div class="s-desc">Etsy Ads put your listings at the top of relevant search results. Start small and scale what works.</div>
+      <ul class="s-tips">
+        <li>Start with $1–3/day per listing to test performance</li>
+        <li>Advertise your best-converting listings first</li>
+        <li>Aim for ROAS (revenue ÷ ad spend) of 3x or more</li>
+        <li>Pause ads on listings with high impressions but no clicks</li>
+        <li>Run ads on new listings to gather initial data quickly</li>
+        <li>Review performance weekly and cut underperformers</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="paid">
+      <div class="s-icon">🌟</div><span class="s-badge badge-paid">Paid</span>
+      <div class="s-name">Influencer Collaborations</div>
+      <div class="s-desc">Partner with micro-influencers (5K–50K followers) for authentic features that drive targeted traffic.</div>
+      <ul class="s-tips">
+        <li>Send free products to 5–10 micro-influencers in your niche</li>
+        <li>Focus on creators whose audience matches your buyers</li>
+        <li>Ask for your Etsy shop link in their bio during campaigns</li>
+        <li>Repurpose their content as your own social posts</li>
+        <li>Use AspireIQ or manual DMs to find relevant creators</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="seasonal">
+      <div class="s-icon">🎄</div><span class="s-badge badge-seasonal">Seasonal</span>
+      <div class="s-name">Seasonal &amp; Holiday Strategy</div>
+      <div class="s-desc">Q4 (Oct–Dec) drives 40%+ of annual Etsy revenue. Prepare listings and campaigns well in advance.</div>
+      <ul class="s-tips">
+        <li>Update titles and tags with holiday keywords by early October</li>
+        <li>Create gift-guide style listings (e.g. "Gifts Under $30")</li>
+        <li>Offer gift wrapping as a paid add-on</li>
+        <li>Post "order by" shipping deadlines prominently</li>
+        <li>Build seasonal bundles to increase average order value</li>
+        <li>Run a Black Friday sale — Etsy promotes participating shops</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">🤝</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Etsy Teams &amp; Community</div>
+      <div class="s-desc">Etsy Teams are seller communities that share promotion, knowledge, and cross-promote each other.</div>
+      <ul class="s-tips">
+        <li>Join a relevant Etsy Team in your craft category</li>
+        <li>Participate in Team Treasury and promo threads</li>
+        <li>Engage in Etsy seller forums for algorithm insights</li>
+        <li>Study top shops in your niche and model their strategy</li>
+        <li>Cross-promote with complementary (non-competing) sellers</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">📊</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Analytics &amp; Testing</div>
+      <div class="s-desc">Use Etsy Stats to understand what works, then continuously refine your listings and strategy.</div>
+      <ul class="s-tips">
+        <li>Check your top traffic sources weekly in Etsy Stats</li>
+        <li>Identify highest-converting listings and model them</li>
+        <li>Test different cover photos on the same listing</li>
+        <li>Monitor which tags drive impressions vs. clicks</li>
+        <li>Use eRank or Marmalead for deeper keyword research</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card" data-type="free">
+      <div class="s-icon">🛍️</div><span class="s-badge badge-free">Free</span>
+      <div class="s-name">Bundles &amp; Upsells</div>
+      <div class="s-desc">Increasing average order value is often easier than finding new customers. Bundle and offer upgrades.</div>
+      <ul class="s-tips">
+        <li>Create "set" listings that bundle 2–3 popular items</li>
+        <li>Offer a "buy 2 get 10% off" shop coupon</li>
+        <li>Add variations (size, colour) to reduce cart abandonment</li>
+        <li>Include a card in packaging promoting other listings</li>
+        <li>Mention "frequently bought together" in your description</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div id="panel-checklist" class="panel">
+  <div class="sec-eyebrow">Before you go live</div>
+  <h2 class="sec-title">Listing Launch Checklist</h2>
+  <p class="sec-sub">Run through every item before publishing. Click to check off — Etsy rewards complete listings with better search placement.</p>
+  <div class="notice">💡 Completing all items is directly linked to higher Etsy search rankings. Even small gaps (missing tags, short descriptions) reduce your visibility.</div>
+  <div class="checklist" id="checklist"></div>
+  <div class="progress-row">
+    <span class="progress-num" id="check-progress">0</span>
+    <span class="progress-label">of <span id="check-total">0</span> items completed</span>
+    <button class="btn-outline" onclick="resetChecklist()" style="padding:9px 18px;font-size:0.83rem;">Reset</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// STATE
+let tags = [];
+const MAX_TAGS = 13;
+let descPreviewOpen = false;
+
+// TABS
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// DESCRIPTION SECTIONS
+const DESC_SECTIONS = [
+  { id:'ds-overview',    icon:'✨', name:'Product Overview',       hint:'What is it?',            prompt:'Hook the buyer in 2–3 sentences. What makes this item special? What feeling or experience does it create?' },
+  { id:'ds-dimensions',  icon:'📐', name:'Dimensions & Size',       hint:'Measurements',           prompt:'Width × height × depth, weight. Include both metric and imperial. E.g. 12cm × 8cm × 5cm (4.7" × 3.1" × 2")' },
+  { id:'ds-materials',   icon:'🧱', name:'Materials & Process',     hint:'What it is made of',     prompt:'Describe the materials, tools, or techniques used. Buyers love knowing the craft behind the item.' },
+  { id:'ds-who',         icon:'🎁', name:'Perfect For',             hint:'Target buyer / gifting',  prompt:'Who is this ideal for? E.g. "A perfect gift for coffee lovers, housewarming presents, or anyone who appreciates handmade work."' },
+  { id:'ds-care',        icon:'🧼', name:'Care Instructions',       hint:'How to maintain it',     prompt:'How should the buyer care for this item? Washing, storing, avoiding damage, etc.' },
+  { id:'ds-included',    icon:'📦', name:"What's Included",         hint:'Contents of the order',  prompt:'List exactly what arrives in the package. E.g. "1 ceramic mug, gift box, care card." Mention special packaging.' },
+  { id:'ds-custom',      icon:'✏️', name:'Customization Options',   hint:'Optional',               prompt:'Can the buyer request changes — colours, size, engraving, name? If yes, describe how to request it at checkout.' }
+];
+
+function buildDescSections() {
+  const container = document.getElementById('desc-sections');
+  container.innerHTML = '';
+  DESC_SECTIONS.forEach(function(sec, i) {
+    const wrap = document.createElement('div');
+    wrap.className = 'desc-sec-wrap' + (i > 0 ? ' collapsed' : '');
+    wrap.id = sec.id + '-wrap';
+    wrap.innerHTML =
+      '<div class="desc-sec-header" onclick="toggleDescSec(\'' + sec.id + '\')">' +
+        '<span class="desc-sec-icon">' + sec.icon + '</span>' +
+        '<span class="desc-sec-name">' + sec.name + '</span>' +
+        '<span class="desc-sec-hint">' + sec.hint + '</span>' +
+        '<span class="desc-sec-chevron">&#9660;</span>' +
+      '</div>' +
+      '<div class="desc-sec-body">' +
+        '<div class="desc-sec-prompt">' + sec.prompt + '</div>' +
+        '<textarea id="' + sec.id + '" rows="3" placeholder="Type here…" oninput="assembleDesc()"></textarea>' +
+      '</div>';
+    container.appendChild(wrap);
+  });
+}
+
+function toggleDescSec(id) {
+  document.getElementById(id + '-wrap').classList.toggle('collapsed');
+}
+
+function assembleDesc() {
+  const parts = [];
+  DESC_SECTIONS.forEach(function(sec) {
+    const el = document.getElementById(sec.id);
+    const val = el ? el.value.trim() : '';
+    if (val) parts.push('— ' + sec.name.toUpperCase() + ' —\n' + val);
+  });
+  const full = parts.join('\n\n');
+  document.getElementById('description').value = full;
+  const count = full.length;
+  const el = document.getElementById('desc-count');
+  el.textContent = count.toLocaleString() + ' / 10,000 characters';
+  el.classList.toggle('warn', count > 9000);
+  const preview = document.getElementById('desc-preview');
+  if (descPreviewOpen) preview.textContent = full || '(Nothing written yet)';
+  updateSEO();
+}
+
+function toggleDescPreview() {
+  descPreviewOpen = !descPreviewOpen;
+  const preview = document.getElementById('desc-preview');
+  if (descPreviewOpen) {
+    preview.textContent = document.getElementById('description').value || '(Nothing written yet — fill in the sections above)';
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+function copyBuiltDesc() {
+  const val = document.getElementById('description').value;
+  if (!val) { showToast('Nothing to copy yet!'); return; }
+  navigator.clipboard.writeText(val).then(function() { showToast('Description copied!'); });
+}
+
+// TAG SYSTEM
+const TAG_SUGS = {
+  'Ceramics & Pottery': ['handmade mug','stoneware mug','pottery gift','ceramic bowl','wheel thrown','kiln fired','handcrafted ceramic','rustic pottery','artisan mug','unique gift'],
+  'Jewelry': ['handmade jewelry','sterling silver','gold filled','dainty necklace','minimalist ring','boho earrings','personalized jewelry','layered necklace','gift for her','statement earrings'],
+  'Home & Living': ['home decor','wall art print','cozy home','farmhouse decor','minimalist decor','housewarming gift','handmade pillow','boho home','modern home decor','unique home gift'],
+  'Clothing': ['handmade clothing','boho top','linen dress','sustainable fashion','custom size','made to order','cottagecore dress','festival outfit','vintage inspired'],
+  'Digital Downloads': ['printable art','digital download','instant download','wall art printable','planner printable','party printable','svg cut file','digital planner','editable template'],
+  'Candles & Holders': ['soy candle','hand poured candle','scented candle','candle gift set','natural candle','aromatherapy candle','home fragrance','vegan candle','custom candle'],
+  'Art & Collectibles': ['original painting','watercolor art','abstract art','wall art original','acrylic painting','fine art print','art for home','artist original','colorful art'],
+  'Bags & Purses': ['handmade bag','canvas tote bag','leather purse','crossbody bag','macrame bag','boho bag','market tote','gift for her','everyday bag'],
+  'Bath & Beauty': ['natural soap','handmade soap','bath bomb set','essential oil','organic skincare','self care gift','vegan beauty','aromatherapy soap','gift set'],
+  'Weddings': ['wedding decor','bridal gift','personalized wedding','rustic wedding','floral centerpiece','wedding favor','bride to be','wedding sign','custom wedding']
+};
+
+function renderTags() {
+  const container = document.getElementById('tag-chips');
+  container.innerHTML = '';
+  tags.forEach(function(tag, i) {
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = tag + ' <span class="tag-remove" onclick="removeTag(' + i + ')">&#215;</span>';
+    container.appendChild(chip);
+  });
+  const label = document.getElementById('tag-count-label');
+  label.textContent = tags.length + ' / 13 tags used';
+  label.className = 'tag-count' + (tags.length >= MAX_TAGS ? ' warn' : '');
+  updateSugTags();
+  updateSEO();
+}
+
+function addTag() {
+  const input = document.getElementById('tag-input');
+  const val = input.value.trim().toLowerCase();
+  if (!val) return;
+  if (tags.length >= MAX_TAGS) { showToast('Maximum 13 tags reached!'); return; }
+  if (tags.includes(val)) { showToast('Tag already added'); return; }
+  tags.push(val); input.value = ''; renderTags();
+}
+
+function removeTag(i) { tags.splice(i, 1); renderTags(); }
+function clearTags() { tags = []; renderTags(); }
+
+function addSugTag(tag) {
+  if (tags.length >= MAX_TAGS) { showToast('Maximum 13 tags reached!'); return; }
+  if (tags.includes(tag)) return;
+  tags.push(tag); renderTags();
+}
+
+function updateSugTags() {
+  const cat = document.getElementById('category').value;
+  const wrap = document.getElementById('sug-wrap');
+  const chips = document.getElementById('sug-chips');
+  const sugs = TAG_SUGS[cat];
+  if (!sugs) { wrap.style.display = 'none'; return; }
+  const available = sugs.filter(function(s) { return !tags.includes(s); });
+  if (!available.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  chips.innerHTML = '';
+  available.slice(0, 10).forEach(function(s) {
+    const btn = document.createElement('button');
+    btn.className = 'sug-btn'; btn.textContent = '+ ' + s;
+    btn.onclick = function() { addSugTag(s); };
+    chips.appendChild(btn);
+  });
+}
+
+// KEYWORD GENERATOR
+async function generateKeywords() {
+  const input = document.getElementById('kw-input').value.trim();
+  if (!input) { showToast('Describe your product first'); return; }
+  const btn = document.getElementById('kw-btn');
+  const loading = document.getElementById('kw-loading');
+  const groups = document.getElementById('kw-groups');
+  const results = document.getElementById('kw-results');
+  btn.textContent = 'Generating…'; btn.disabled = true;
+  results.style.display = 'block'; loading.style.display = 'flex'; groups.innerHTML = '';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        messages: [{ role: 'user', content: 'You are an Etsy SEO expert. For this product: "' + input + '"\n\nReturn ONLY this JSON (no markdown, no extra text):\n{"title_keywords":["phrase1","phrase2","phrase3","phrase4","phrase5"],"search_tags":["tag1","tag2","tag3","tag4","tag5","tag6","tag7","tag8"],"long_tail":["phrase1","phrase2","phrase3","phrase4"],"gift_keywords":["phrase1","phrase2","phrase3","phrase4"]}\n\nRules: lowercase, max 20 chars per item, multi-word phrases preferred, think like an Etsy buyer.' }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.find(function(b) { return b.type === 'text'; }).text;
+    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+    loading.style.display = 'none';
+    const defs = [
+      { key: 'title_keywords', label: '📝 Title Keywords', clickable: false },
+      { key: 'search_tags',    label: '🏷️ Search Tags — click to add to listing', clickable: true },
+      { key: 'long_tail',      label: '🔗 Long-Tail Phrases', clickable: false },
+      { key: 'gift_keywords',  label: '🎁 Gift & Occasion Keywords', clickable: false }
+    ];
+    defs.forEach(function(g) {
+      const kws = parsed[g.key];
+      if (!kws || !kws.length) return;
+      const div = document.createElement('div');
+      div.className = 'kw-group';
+      div.innerHTML = '<div class="kw-group-label">' + g.label + '</div><div class="kw-chips" id="kwc-' + g.key + '"></div>';
+      groups.appendChild(div);
+      const chipsEl = document.getElementById('kwc-' + g.key);
+      kws.forEach(function(kw) {
+        const chip = document.createElement('div');
+        chip.className = 'kw-chip';
+        if (g.clickable) {
+          chip.innerHTML = '<span>+</span> ' + kw;
+          chip.title = 'Click to add as a tag';
+          chip.onclick = function() {
+            if (chip.classList.contains('added')) return;
+            if (tags.length >= MAX_TAGS) { showToast('Max 13 tags reached!'); return; }
+            if (tags.includes(kw)) { showToast('Already added'); return; }
+            tags.push(kw); renderTags();
+            chip.classList.add('added'); chip.innerHTML = '<span>✓</span> ' + kw;
+          };
+        } else {
+          chip.innerHTML = '<span>✦</span> ' + kw;
+          chip.title = 'Click to copy';
+          chip.onclick = function() {
+            navigator.clipboard.writeText(kw).then(function() {
+              chip.classList.add('copied'); chip.innerHTML = '<span>✓</span> ' + kw;
+              setTimeout(function() { chip.classList.remove('copied'); chip.innerHTML = '<span>✦</span> ' + kw; }, 1800);
+            });
+          };
+        }
+        chipsEl.appendChild(chip);
+      });
+    });
+  } catch(e) {
+    loading.style.display = 'none';
+    groups.innerHTML = '<div class="seo-tip warn">Could not generate keywords. Please try again.</div>';
+  }
+  btn.textContent = 'Generate'; btn.disabled = false;
+}
+
+// SEO SCORE
+function updateSEO() {
+  const title = document.getElementById('title').value;
+  const desc = document.getElementById('description').value;
+  const category = document.getElementById('category').value;
+  const price = parseFloat(document.getElementById('price').value) || 0;
+  const materials = document.getElementById('materials').value;
+  let score = 0; const tips = [];
+
+  if (title.length >= 80)      { score += 20; }
+  else if (title.length >= 40) { score += 12; tips.push({ t:'Title is short — aim for 80+ characters for better search visibility.', w:true }); }
+  else if (title.length > 0)   { score += 5;  tips.push({ t:'Title needs more detail. Front-load your primary keyword.', w:true }); }
+  else                          { tips.push({ t:'Add a title — use all 140 characters for maximum SEO impact.', w:true }); }
+  if (title.includes('|') || title.includes(',') || title.includes('-')) score += 5;
+
+  if (desc.length >= 1000)     { score += 20; tips.push({ t:'Description length is excellent.', w:false }); }
+  else if (desc.length >= 400) { score += 12; tips.push({ t:'Expand your description to 1,000+ characters for better ranking.', w:false }); }
+  else if (desc.length > 0)    { score += 5;  tips.push({ t:'Description is too short — detailed listings rank higher and convert better.', w:true }); }
+  else                          { tips.push({ t:'Fill in your description sections — each section adds ranking power.', w:true }); }
+
+  if (tags.length === 13)      { score += 20; tips.push({ t:'All 13 tags used — maximum search exposure!', w:false }); }
+  else if (tags.length >= 8)   { score += 12; tips.push({ t:tags.length + '/13 tags added. Fill all 13 for maximum exposure.', w:false }); }
+  else if (tags.length > 0)    { score += 6;  tips.push({ t:'Only ' + tags.length + ' tags used. Etsy gives you 13 — use them all!', w:true }); }
+  else                          { tips.push({ t:'No tags yet. Tags are critical for Etsy search discovery.', w:true }); }
+
+  if (category) { score += 10; } else { tips.push({ t:'Select a category to improve browse-page discovery.', w:true }); }
+  if (price > 0) { score += 10; } else { tips.push({ t:'Set a price to complete your listing.', w:false }); }
+  if (materials.length > 5) { score += 10; tips.push({ t:'Materials field filled in — great for attribute search filters.', w:false }); }
+  else { tips.push({ t:'Fill in your materials. Etsy uses this field for search filtering.', w:false }); }
+  if (tags.filter(function(t) { return t.includes(' '); }).length >= 8) score += 5;
+  else if (tags.length > 0) tips.push({ t:'Use multi-word phrases for tags — they match buyer searches better than single words.', w:false });
+
+  score = Math.min(100, score);
+  document.getElementById('seo-num').textContent = score;
+  document.getElementById('seo-bar').style.width = score + '%';
+  const tipsEl = document.getElementById('seo-tips');
+  tipsEl.innerHTML = '';
+  const neg = tips.filter(function(t) { return t.w; });
+  const pos = tips.filter(function(t) { return !t.w; });
+  neg.concat(pos).slice(0, 5).forEach(function(tip) {
+    const d = document.createElement('div');
+    d.className = 'seo-tip' + (tip.w ? ' warn' : '');
+    d.textContent = (tip.w ? '⚠ ' : '✓ ') + tip.t;
+    tipsEl.appendChild(d);
+  });
+}
+
+function updateAll() {
+  const len = document.getElementById('title').value.length;
+  const tc = document.getElementById('title-count');
+  tc.textContent = len + ' / 140';
+  tc.classList.toggle('warn', len > 126);
+  updateSEO();
+  updateSugTags();
+}
+
+// PREVIEW
+function generatePreview() {
+  const title = document.getElementById('title').value || '(No title yet)';
+  const desc = document.getElementById('description').value || '(No description yet)';
+  const price = document.getElementById('price').value;
+  const category = document.getElementById('category').value;
+  const processing = document.getElementById('processing').value;
+  const qty = document.getElementById('quantity').value;
+  document.getElementById('p-title').textContent = title;
+  document.getElementById('p-price').textContent = price ? '$' + parseFloat(price).toFixed(2) : 'Price not set';
+  document.getElementById('p-desc').textContent = desc;
+  const tagsEl = document.getElementById('p-tags');
+  tagsEl.innerHTML = '';
+  tags.forEach(function(t) { const s = document.createElement('span'); s.className = 'p-tag'; s.textContent = t; tagsEl.appendChild(s); });
+  const meta = [];
+  if (category) meta.push('📁 ' + category);
+  if (processing) meta.push('🕐 ' + processing);
+  if (qty) meta.push('📦 Qty: ' + qty);
+  document.getElementById('p-meta').textContent = meta.join('  ·  ');
+  const card = document.getElementById('preview-card');
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copyField(id) {
+  const val = document.getElementById(id).value;
+  if (!val) { showToast('Nothing to copy!'); return; }
+  navigator.clipboard.writeText(val).then(function() { showToast('Copied!'); });
+}
+
+function copyTags() {
+  if (!tags.length) { showToast('No tags to copy!'); return; }
+  navigator.clipboard.writeText(tags.join(', ')).then(function() { showToast('Tags copied!'); });
+}
+
+function clearAll() {
+  ['title','materials','price','quantity'].forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('category').value = '';
+  document.getElementById('processing').value = '';
+  document.getElementById('description').value = '';
+  DESC_SECTIONS.forEach(function(sec) { var el = document.getElementById(sec.id); if (el) el.value = ''; });
+  document.getElementById('desc-count').textContent = '0 / 10,000 characters';
+  document.getElementById('desc-preview').style.display = 'none';
+  descPreviewOpen = false;
+  tags = []; renderTags();
+  document.getElementById('preview-card').style.display = 'none';
+  document.getElementById('kw-groups').innerHTML = '';
+  document.getElementById('kw-results').style.display = 'none';
+  document.getElementById('kw-input').value = '';
+  updateAll();
+}
+
+// MARKETING FILTER
+function filterCards(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('.strategy-card').forEach(function(card) {
+    card.classList.toggle('hidden', type !== 'all' && card.dataset.type !== type);
+  });
+}
+
+// CHECKLIST
+const CHECKLIST = [
+  { t:'Title uses 80–140 characters', d:'Front-load your primary keyword and use separators like | or , between phrases.' },
+  { t:'All 13 tag slots filled', d:'Use multi-word phrases (2–3 words) that match how buyers search. Avoid single-word tags.' },
+  { t:'Description is 500+ characters', d:'Include dimensions, materials, use cases, care instructions, and who the item is perfect for.' },
+  { t:'Keywords appear in the first paragraph', d:'Etsy algorithm weights the beginning of your description more heavily for search.' },
+  { t:'Category correctly selected', d:'Choose the most specific category available to improve browse discovery.' },
+  { t:'All photos uploaded (aim for 10)', d:'Include product photos, lifestyle shots, scale reference, packaging, and close-up details.' },
+  { t:'First photo has a clean background', d:'Search thumbnails look best with a neutral background. Save lifestyle shots for photos 2–5.' },
+  { t:'Price reflects time, materials & market', d:'Research comparable listings. Underpricing hurts perceived value; overpricing kills conversion.' },
+  { t:'Processing time is accurate', d:'Buyers filter by shipping speed. Reliable processing times improve reviews and repeat purchases.' },
+  { t:'Materials field completed', d:'Etsy uses materials as a search attribute. Be specific — "100% linen" not just "fabric".' },
+  { t:'Shop policies are up to date', d:'Clear return, exchange, and shipping policies reduce buyer hesitation and disputes.' },
+  { t:'Shipping profiles set correctly', d:'Incorrect shipping costs lead to cancellations. Double-check weights and dimensions.' },
+  { t:'Gift option or personalization noted', d:'Etsy boosts listings with personalization. Even "add a gift note" option counts.' },
+  { t:'Posted to Pinterest', d:'Pin your listing image with a keyword-rich description to drive long-term organic traffic.' },
+  { t:'Shared on Instagram or TikTok', d:'Post a behind-the-scenes or showcase video at launch for organic reach.' }
+];
+
+function buildChecklist() {
+  const container = document.getElementById('checklist');
+  container.innerHTML = '';
+  document.getElementById('check-total').textContent = CHECKLIST.length;
+  CHECKLIST.forEach(function(item, i) {
+    const div = document.createElement('div');
+    div.className = 'check-item'; div.id = 'ci-' + i;
+    div.innerHTML =
+      '<input type="checkbox" id="cb-' + i + '" onchange="toggleCheck(' + i + ')">' +
+      '<div><div class="check-title">' + item.t + '</div><div class="check-desc">' + item.d + '</div></div>';
+    container.appendChild(div);
+  });
+  updateCheckProgress();
+}
+
+function toggleCheck(i) {
+  document.getElementById('ci-' + i).classList.toggle('done', document.getElementById('cb-' + i).checked);
+  updateCheckProgress();
+}
+
+function updateCheckProgress() {
+  document.getElementById('check-progress').textContent =
+    document.querySelectorAll('#checklist input:checked').length;
+}
+
+function resetChecklist() {
+  document.querySelectorAll('#checklist input[type=checkbox]').forEach(function(cb) { cb.checked = false; });
+  document.querySelectorAll('.check-item').forEach(function(el) { el.classList.remove('done'); });
+  updateCheckProgress();
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+// INIT
+buildDescSections();
+buildChecklist();
+updateAll();
+</script>
+</body>
+</html>
